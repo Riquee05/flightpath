@@ -4,6 +4,12 @@ FlightPath Pro é uma plataforma web de visualização e planejamento de rotas a
 
 O projeto foi criado unindo desenvolvimento front-end, mapas interativos e dados aeronáuticos globais para simular funcionalidades presentes em sistemas reais de planejamento de voo.
 
+## 📸 Prewiews ##
+
+<img width="1898" height="947" alt="Captura de tela 2026-05-23 225554" src="https://github.com/user-attachments/assets/5f9ef2af-4cf1-452e-9a6f-7884ada64342" />
+<img width="1893" height="946" alt="Captura de tela 2026-05-23 225427" src="https://github.com/user-attachments/assets/9f69e0d0-7224-4f58-90c7-9fced7c1d36f" />
+
+
 # 🌍 Funcionalidades #
 
 ## ✈️ Busca global de aeroportos ##
