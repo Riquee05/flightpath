@@ -3,53 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FlightPath ✈️</title>
-
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<title>FlightPath — rotas ilustrativas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
-
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
-
 <body>
-
 <div class="app">
-
-    <!-- SIDEBAR -->
     <aside class="sidebar">
-
         <h1>✈️ FlightPath</h1>
-
-        <div class="info" id="infoBox">
-            <p>Busque seu Voo por ICAO SBxx Ex. Congonhas CGH (SBSP) - Brasilia BSB (SBBR)</p>
+        <form class="card" id="routeForm">
+            <label for="fromAirport">Aeroporto de origem</label>
+            <input id="fromAirport" placeholder="SBSP ou Congonhas" required autocomplete="off">
+            <label for="toAirport">Aeroporto de destino</label>
+            <input id="toAirport" placeholder="SBBR ou Brasília" required autocomplete="off">
+            <button id="searchBtn" type="submit" disabled>Gerar rota</button>
+        </form>
+        <div class="info" id="infoBox" role="status" aria-live="polite">
+            <p>Carregando base de aeroportos…</p>
         </div>
-
-        <div class="card">
-
-            <label>Origem</label>
-            <input id="fromAirport" placeholder="SBSP">
-
-            <label>Destino</label>
-            <input id="toAirport" placeholder="KJFK">
-
-            <button id="searchBtn">Gerar Rota</button>
-
-        </div>
-
-        
-
+        <p class="notice">Projeto educacional. Não use para navegação ou planejamento operacional de voo. Estimativas meteorológicas não são METAR ou TAF oficiais.</p>
+        <p class="credit">Meteorologia: <a href="https://open-meteo.com/">Open-Meteo</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (condições traduzidas). Uso não comercial.</p>
     </aside>
-
-    <!-- MAPA -->
     <main class="map-container">
-        <div id="map"></div>
+        <div id="map" aria-label="Mapa ilustrativo de aeroportos e rotas"></div>
     </main>
-
 </div>
-
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<script src="script.js"></script>
-
-<footer>Desenvolvido por Henrique Dev </footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="script.js"></script>
+<footer>Desenvolvido por Henrique Oliveira</footer>
 </body>
 </html>

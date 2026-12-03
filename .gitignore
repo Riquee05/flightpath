@@ -1,0 +1,5 @@
+# Dependências locais e configurações privadas
+node_modules/
+.env
+.env.*
+!.env.example

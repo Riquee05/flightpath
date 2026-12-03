@@ -1,185 +1,128 @@
+import { distanceKm, findAirports, flightTime, getWeather } from "./flight-utils.mjs";
+
 document.addEventListener("DOMContentLoaded", async () => {
-
-    // ========================
-    // MAPA
-    // ========================
-    const map = L.map('map').setView([-14.2350, -51.9253], 4);
-
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap'
-    }).addTo(map);
-
-    // ========================
-    // ELEMENTOS
-    // ========================
     const fromInput = document.getElementById("fromAirport");
     const toInput = document.getElementById("toAirport");
-    const btn = document.getElementById("searchBtn");
+    const form = document.getElementById("routeForm");
+    const button = document.getElementById("searchBtn");
     const infoBox = document.getElementById("infoBox");
 
-    // ========================
-    // AIRPORTS
-    // ========================
-    let airports = [];
+    function show(title, messages = []) {
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+        infoBox.replaceChildren(heading);
+        for (const message of messages) {
+            const p = document.createElement("p");
+            p.textContent = message;
+            infoBox.append(p);
+        }
+    }
 
-    try {
-        const res = await fetch("airports.json");
-        airports = await res.json();
-        console.log("✔ Airports carregados:", airports.length);
-    } catch (e) {
-        console.error("Erro airports.json", e);
+    if (!globalThis.L) {
+        show("Mapa indisponível", ["Verifique a conexão e recarregue a página."]);
         return;
     }
+    const map = L.map("map").setView([-14.2350, -51.9253], 4);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
 
-    let routeLine = null;
-    let markerA, markerB;
+    let airports;
+    try {
+        const res = await fetch("airports.json");
+        if (!res.ok) throw new Error("Base indisponível");
+        airports = await res.json();
+        if (!Array.isArray(airports)) throw new Error("Base inválida");
+    } catch {
+        show("Base de aeroportos indisponível", ["Recarregue a página e verifique o servidor local."]);
+        return;
+    }
+    button.disabled = false;
+    show("Explore uma rota", ["Informe o identificador do aeroporto ou seu nome."]);
 
-    // ========================
-    // FIND AIRPORT
-    // ========================
-    function find(code) {
-        code = code.toUpperCase();
-
-        return airports.find(a =>
-            (a.icao && a.icao === code) ||
-            (a.iata && a.iata === code)
-        );
+    let routeLayer, originMarker, destinationMarker;
+    const displayName = a => `${a.name} (${a.icao ?? a.iata ?? "sem código"})`;
+    function resolve(input) {
+        const matches = findAirports(airports, input.value);
+        if (matches.length === 1) return matches[0];
+        if (!matches.length) throw new Error(`Aeroporto não encontrado: ${input.value.trim()}`);
+        throw new Error(`Busca ambígua. Escolha um identificador: ${matches.map(displayName).join("; ")}`);
     }
 
-    // ========================
-    // DISTÂNCIA
-    // ========================
-    function getDistance(a, b) {
+    const textWeather = weather => weather.temp === null
+        ? weather.desc
+        : `${weather.temp.toFixed(1)} °C · ${weather.desc}`;
 
-        const R = 6371;
-
-        const dLat = (b.lat - a.lat) * Math.PI / 180;
-        const dLon = (b.lon - a.lon) * Math.PI / 180;
-
-        const x =
-            Math.sin(dLat / 2) ** 2 +
-            Math.cos(a.lat * Math.PI / 180) *
-            Math.cos(b.lat * Math.PI / 180) *
-            Math.sin(dLon / 2) ** 2;
-
-        return R * (2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)));
-    }
-
-    // ========================
-    // TEMPO DE VOO
-    // ========================
-    function getFlightTime(km) {
-        const speed = 850;
-        const h = km / speed;
-
-        const hours = Math.floor(h);
-        const mins = Math.round((h - hours) * 60);
-
-        return `${hours}h ${mins}min`;
-    }
-
-    // ========================
-    // CLIMA (CORRIGIDO + SEGURO)
-    // ========================
-    async function getWeather(lat, lon) {
-
-        const apiKey = "767fbbd6abf1f7c9cc0779f9013f96ae";
-
-        const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric&lang=pt_br`;
-
-        try {
-            const res = await fetch(url);
-
-            // 🔴 trata erro 401 / 404
-            if (!res.ok) {
-                console.error("Erro OpenWeather:", res.status);
-                return {
-                    temp: "--",
-                    desc: "clima indisponível"
-                };
-            }
-
-            const data = await res.json();
-
-            return {
-                temp: data?.main?.temp ?? "--",
-                desc: data?.weather?.[0]?.description ?? "indisponível"
-            };
-
-        } catch (err) {
-            console.error("Erro clima:", err);
-            return {
-                temp: "--",
-                desc: "erro de conexão"
-            };
+    function popup(label, airport, lines = []) {
+        const div = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = `${label}: ${displayName(airport)}`;
+        div.append(title);
+        for (const line of lines) {
+            const p = document.createElement("p");
+            p.textContent = line;
+            div.append(p);
         }
+        return div;
     }
 
-    // ========================
-    // CLICK SEARCH
-    // ========================
-    btn.addEventListener("click", async () => {
-
-        const a1 = find(fromInput.value.trim());
-        const a2 = find(toInput.value.trim());
-
-        if (!a1 || !a2) {
-            alert("Aeroporto não encontrado");
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        let origin, destination;
+        try {
+            origin = resolve(fromInput);
+            destination = resolve(toInput);
+            if (origin === destination) throw new Error("Escolha aeroportos diferentes.");
+        } catch (error) {
+            show("Verifique a busca", [error.message]);
             return;
         }
+        button.disabled = true;
+        button.textContent = "Consultando meteorologia…";
+        try {
+            for (const layer of [routeLayer, originMarker, destinationMarker]) {
+                if (layer) map.removeLayer(layer);
+            }
+            const km = distanceKm(origin, destination);
+            const time = flightTime(km);
+            // Mantém o segmento curto quando a longitude atravessa o antimeridiano.
+            const delta = ((destination.lon - origin.lon + 540) % 360) - 180;
+            const endpoint = origin.lon + delta;
+            routeLayer = L.polyline(
+                [[origin.lat, origin.lon], [destination.lat, endpoint]],
+                { color: "#00C2FF", weight: 4 },
+            ).addTo(map);
+            map.fitBounds(routeLayer.getBounds(), { padding: [24, 24], maxZoom: 12 });
+            originMarker = L.marker([origin.lat, origin.lon]).addTo(map);
+            destinationMarker = L.marker([destination.lat, endpoint]).addTo(map);
 
-        // remove rota antiga
-        if (routeLine) map.removeLayer(routeLine);
-        if (markerA) map.removeLayer(markerA);
-        if (markerB) map.removeLayer(markerB);
+            const summary = [
+                `Origem: ${displayName(origin)}`,
+                `Destino: ${displayName(destination)}`,
+                `Distância geográfica: ${km.toFixed(0)} km`,
+                `Duração estimada a 850 km/h: ${time}`,
+            ];
+            show("Rota ilustrativa", [...summary, "Consultando meteorologia…"]);
+            originMarker.bindPopup(popup("Origem", origin, ["Consultando meteorologia…"]));
+            destinationMarker.bindPopup(popup("Destino", destination, ["Consultando meteorologia…"]));
 
-        // cálculo
-        const dist = getDistance(a1, a2);
-        const time = getFlightTime(dist);
-
-        // clima (AGORA FUNCIONA SEM QUEBRAR)
-        const weatherA = await getWeather(a1.lat, a1.lon);
-        const weatherB = await getWeather(a2.lat, a2.lon);
-
-        // rota
-        routeLine = L.polyline(
-            [[a1.lat, a1.lon], [a2.lat, a2.lon]],
-            { color: "#00C2FF", weight: 4 }
-        ).addTo(map);
-
-        map.fitBounds(routeLine.getBounds());
-
-        // ORIGEM
-        markerA = L.marker([a1.lat, a1.lon])
-            .addTo(map)
-            .bindPopup(`
-                ✈️ ORIGEM<br>
-                <b>${a1.name}</b><br><br>
-                🌡️ ${weatherA.temp}°C<br>
-                ☁️ ${weatherA.desc}
-            `);
-
-        // DESTINO
-        markerB = L.marker([a2.lat, a2.lon])
-            .addTo(map)
-            .bindPopup(`
-                ✈️ DESTINO<br>
-                <b>${a2.name}</b><br><br>
-                📏 ${dist.toFixed(0)} km<br>
-                ⏱️ ${time}<br><br>
-                🌡️ ${weatherB.temp}°C<br>
-                ☁️ ${weatherB.desc}
-            `)
-            .openPopup();
-
-        // PAINEL
-        infoBox.innerHTML = `
-            <h3>🧭 Rota Ativa</h3>
-            <p><b>Origem:</b> ${a1.name}</p>
-            <p><b>Destino:</b> ${a2.name}</p>
-            <p><b>Distância:</b> ${dist.toFixed(0)} km</p>
-            <p><b>Tempo:</b> ${time}</p>
-        `;
+            const [weatherOrigin, weatherDestination] = await Promise.all([
+                getWeather(origin), getWeather(destination),
+            ]);
+            originMarker.setPopupContent(popup("Origem", origin, [textWeather(weatherOrigin)]));
+            destinationMarker.setPopupContent(popup("Destino", destination, [
+                `${km.toFixed(0)} km · ${time}`, textWeather(weatherDestination),
+            ])).openPopup();
+            show("Rota ilustrativa", [
+                ...summary, `Meteorologia na origem: ${textWeather(weatherOrigin)}`,
+                `Meteorologia no destino: ${textWeather(weatherDestination)}`,
+            ]);
+        } catch {
+            show("Não foi possível concluir a visualização", ["Tente novamente."]);
+        } finally {
+            button.disabled = false;
+            button.textContent = "Gerar rota";
+        }
     });
-
 });

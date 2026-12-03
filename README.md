@@ -14,11 +14,11 @@ FlightPath Pro é um projeto independente que combina desenvolvimento web, geolo
 
 ## Funcionalidades
 
-- Busca de aeroportos por código ICAO, IATA ou nome.
+- Busca por identificador ICAO/local ou nome, com aviso em caso de ambiguidade. Códigos IATA são aceitos quando presentes na base.
 - Mapa interativo com origem, destino, marcadores e enquadramento da rota.
 - Distância geográfica calculada pela fórmula de Haversine.
 - Estimativa de duração com base em uma velocidade média.
-- Integração com OpenWeather para informações meteorológicas nos aeroportos.
+- Integração com Open-Meteo para estimativas meteorológicas nos aeroportos, em uso educacional não comercial, sem chave embutida.
 - Consulta a uma base global de aeroportos e coordenadas.
 
 ## Tecnologias
@@ -28,8 +28,26 @@ FlightPath Pro é um projeto independente que combina desenvolvimento web, geolo
 | Interface | HTML, CSS e JavaScript |
 | Mapas | Leaflet e OpenStreetMap |
 | Dados | OurAirports e JSON |
-| Integração | OpenWeather API |
+| Integração | Open-Meteo API |
 | Cálculos | Geolocalização e fórmula de Haversine |
+
+## Execução e testes
+
+A partir da raiz do repositório, sirva a pasta do aplicativo por HTTP:
+
+```bash
+python -m http.server 8000 --directory flighpath
+```
+
+Abra http://localhost:8000 no navegador. A aplicação usa o JSON de aeroportos incluído no repositório. A internet é necessária para mapas e consultas meteorológicas.
+
+Para executar os testes das funções de busca, distância, estimativa de duração e tratamento de erros:
+
+```bash
+node --test flighpath/flight-utils.test.mjs
+```
+
+O endpoint meteorológico aberto destina-se a uso não comercial e tem limites de serviço. As estimativas usam modelos meteorológicos, não são observações METAR/TAF nem instruções para navegação. Revise os termos e a disponibilidade antes de qualquer adoção comercial.
 
 ## Aprendizados
 
@@ -51,7 +69,7 @@ Ideias para futuras versões, ainda não apresentadas como funcionalidades pront
 - [OurAirports](https://ourairports.com/data/) — dados de aeroportos.
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) — dados cartográficos.
 - [Leaflet](https://leafletjs.com/) — biblioteca de mapas.
-- [OpenWeather](https://openweathermap.org/) — informações meteorológicas.
+- [Open-Meteo](https://open-meteo.com/) — dados meteorológicos, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); descrições traduzidas. [Condições de uso](https://open-meteo.com/en/terms).
 
 ## Sobre
 
