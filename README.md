@@ -1,142 +1,60 @@
+# FlightPath
 
-# FlightPath ✈️ #
-FlightPath Pro é uma plataforma web de visualização e planejamento de rotas aéreas desenvolvida com foco em aviação, navegação aérea e experiência visual moderna.
+**Visualização educacional de rotas aéreas com mapas interativos e dados de aeroportos.**
 
-O projeto foi criado unindo desenvolvimento front-end, mapas interativos e dados aeronáuticos globais para simular funcionalidades presentes em sistemas reais de planejamento de voo.
+FlightPath Pro é um projeto independente que combina desenvolvimento web, geolocalização e interesse por aviação. Permite explorar aeroportos e visualizar ligações entre origem e destino, com estimativas de distância e duração.
 
-## 📸 Prewiews ##
+> Ferramenta educacional. A rota exibida é uma representação geográfica, não um plano de voo operacional. Distâncias, tempos estimados e condições meteorológicas não substituem dados e ferramentas aeronáuticas oficiais.
 
-<img width="1898" height="947" alt="Captura de tela 2026-05-23 225554" src="https://github.com/user-attachments/assets/5f9ef2af-4cf1-452e-9a6f-7884ada64342" />
-<img width="1893" height="946" alt="Captura de tela 2026-05-23 225427" src="https://github.com/user-attachments/assets/9f69e0d0-7224-4f58-90c7-9fced7c1d36f" />
+## Demonstração visual
 
+<img width="1898" height="947" alt="Captura da interface do FlightPath" src="https://github.com/user-attachments/assets/5f9ef2af-4cf1-452e-9a6f-7884ada64342" />
 
-# 🌍 Funcionalidades #
+<img width="1893" height="946" alt="Outra visualização da interface do FlightPath" src="https://github.com/user-attachments/assets/9f69e0d0-7224-4f58-90c7-9fced7c1d36f" />
 
-## ✈️ Busca global de aeroportos ##
+## Funcionalidades
 
-O sistema permite pesquisar aeroportos do mundo inteiro utilizando:
+- Busca de aeroportos por código ICAO, IATA ou nome.
+- Mapa interativo com origem, destino, marcadores e enquadramento da rota.
+- Distância geográfica calculada pela fórmula de Haversine.
+- Estimativa de duração com base em uma velocidade média.
+- Integração com OpenWeather para informações meteorológicas nos aeroportos.
+- Consulta a uma base global de aeroportos e coordenadas.
 
-ICAO (ex: SBSP, KJFK)
-IATA (ex: CGH, JFK)
-Nome do aeroporto
+## Tecnologias
 
-## 🗺️ Mapa interativo ##
+| Área | Tecnologias |
+| --- | --- |
+| Interface | HTML, CSS e JavaScript |
+| Mapas | Leaflet e OpenStreetMap |
+| Dados | OurAirports e JSON |
+| Integração | OpenWeather API |
+| Cálculos | Geolocalização e fórmula de Haversine |
 
-Utilizando Leaflet + OpenStreetMap, o sistema exibe:
+## Aprendizados
 
-localização dos aeroportos
-rotas entre origem e destino
-zoom automático da rota
-marcadores dinâmicos
+- Consumo de APIs e tratamento de dados externos.
+- Manipulação de mapas e coordenadas geográficas.
+- Organização da lógica de interface e cálculos.
+- Pesquisa e exploração de bases aeronáuticas.
 
-## 📏 Cálculo de distância ##
+## Próximos passos
 
-O FlightPath calcula automaticamente a distância entre aeroportos utilizando a fórmula de Haversine.
+Ideias para futuras versões, ainda não apresentadas como funcionalidades prontas:
 
-Exibe:
+- Filtros por região, melhorias na busca e autocomplete.
+- Visualização de waypoints e aerovias, dependente de fontes adequadas.
+- Exploração de dados de tráfego aéreo e clima ao longo de trajetos.
 
-distância total em quilômetros
-rota visual no mapa
+## Fontes e atribuições
 
-## ⏱️ Tempo estimado de voo ##
+- [OurAirports](https://ourairports.com/data/) — dados de aeroportos.
+- [OpenStreetMap](https://www.openstreetmap.org/copyright) — dados cartográficos.
+- [Leaflet](https://leafletjs.com/) — biblioteca de mapas.
+- [OpenWeather](https://openweathermap.org/) — informações meteorológicas.
 
-O sistema estima o tempo de voo com base na velocidade média de aeronaves comerciais.
+## Sobre
 
-## 🌤️ Clima em tempo real ##
+Projeto desenvolvido por Henrique Oliveira Silva para aprendizado e exploração da interseção entre tecnologia e aviação, sem vínculo oficial com companhias aéreas, órgãos aeronáuticos ou plataformas de navegação.
 
-Integração com OpenWeather API para exibir:
-
-temperatura
-condição climática
-clima na origem
-clima no destino
-
-## 🌎 Base global de aeroportos ##
-
-O projeto utiliza uma base com mais de 80.000 aeroportos reais.
-
-Dados incluem:
-
-ICAO
-IATA
-nome
-coordenadas geográficas
-país
-continente
-
-## ⚡ Tecnologias utilizadas ##
-Front-end
-HTML5
-CSS3
-JavaScript Vanilla
-Mapas
-Leaflet.js
-OpenStreetMap
-APIs
-OpenWeather API
-Dados aeronáuticos
-OurAirports Database
-
-## 🚀 Objetivo do projeto ##
-
-O FlightPath foi desenvolvido como estudo e evolução prática em:
-
-desenvolvimento web
-JavaScript
-visualização de dados
-sistemas aeronáuticos
-mapas interativos
-arquitetura front-end
-
-Além do aprendizado técnico, o projeto representa a paixão por aviação e tecnologia.
-
-## 🧠 Aprendizados durante o desenvolvimento ##
-
-Durante a criação do projeto foram estudados:
-
-manipulação de mapas
-consumo de APIs
-tratamento de JSON
-cálculos geográficos
-integração de dados externos
-rotas aéreas
-estruturação de sistemas interativos
-performance para grandes bases de dados
-
-## ✈️ Próximas funcionalidades ##
-
-Planejadas para futuras versões:
-
-airways IFR reais
-waypoints globais
-tracking de aeronaves em tempo real
-autocomplete inteligente
-sistema estilo FlightRadar24
-planejamento de voo profissional
-filtros por continente e região
-clima ao longo da rota
-animação de aeronaves
-
-## 🌍 Sobre o projeto ##
-
-FlightPath Pro é um projeto independente com fins educacionais e tecnológicos.
-
-O sistema não possui vínculo oficial com companhias aéreas, órgãos aeronáuticos ou plataformas comerciais de navegação.
-
-## 📡 Base de dados ##
-
-Dados públicos utilizados:
-
-OurAirports
-OpenStreetMap
-OpenWeather
-
-## 👨‍💻 Desenvolvimento ##
-
-Projeto desenvolvido por Henrique Oliveira Silva.
-
-Frontend construído com HTML e CSS, utilizando JavaScript para lógica de mapas, rotas e integração de dados aeronáuticos.
-
-## 🚀 Status ##
-
-# 🟢 Em desenvolvimento contínuo. #
+**Status:** projeto em desenvolvimento.
